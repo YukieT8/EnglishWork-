@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Учим слова: Unit 4</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --primary-hover: #2980b9;
+            --bg: #f4f7f6;
+            --text: #2c3e50;
+            --text-light: #7f8c8d;
+            --card-front: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+            --card-back: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            color: var(--text);
+        }
+
+        h1 {
+            color: var(--text);
+            margin-bottom: 15px;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* --- Панель управления и фильтры --- */
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background-color: #e0e6ed;
+            color: var(--text);
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover {
+            background-color: #cbd6e2;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+        }
+
+        .settings-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            color: var(--text);
+            cursor: pointer;
+            background: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Красивый переключатель (Toggle Switch) */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 40px;
+            height: 22px;
+        }
+
+        .switch input { 
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(18px);
+        }
+
+        /* --- Карточка --- */
+        .scene {
+            width: 320px;
+            height: 220px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            border-radius: 15px;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .card-front {
+            background: var(--card-front);
+            color: #fff;
+        }
+
+        .card-front p {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+            word-wrap: break-word;
+            line-height: 1.3;
+        }
+
+        .card-front small {
+            position: absolute;
+            bottom: 15px;
+            opacity: 0.8;
+            font-size: 0.8rem;
+        }
+
+        .card-back {
+            background: var(--card-back);
+            transform: rotateY(180deg);
+            border: 2px solid #9face6;
+            color: var(--text);
+        }
+
+        .card-back .eng-word {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .card-back .transcription {
+            font-size: 1rem;
+            color: var(--text-light);
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        /* --- Кнопки навигации --- */
+        .counter {
+            font-size: 1rem;
+            color: var(--text-light);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .nav-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background-color: var(--primary-hover);
+        }
+        
+        .nav-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .nav-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* --- Список слов --- */
+        #list-container {
+            display: none;
+            max-width: 600px;
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            box-sizing: border-box;
+        }
+
+        .list-item {
+            border-bottom: 1px solid #eee;
+            padding: 12px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item .ru { font-weight: 500; text-align: left; max-width: 45%; }
+        .list-item .en { color: var(--primary); font-weight: bold; text-align: right; max-width: 50%;}
+        .list-item .tr { font-size: 0.8rem; color: var(--text-light); display: block; font-weight: normal; }
+        
+        #toggle-list-btn {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        #toggle-list-btn:hover {
+            background-color: #f0f8ff;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Vocabulary Unit 4</h1>
+
+    <div class="controls-panel">
+        <div class="filters" id="filters">
+            <button class="filter-btn active" data-type="all">Все слова</button>
+            <button class="filter-btn" data-type="verb">Глаголы</button>
+            <button class="filter-btn" data-type="adj">Прилагательные</button>
+            <button class="filter-btn" data-type="noun">Существительные</button>
+        </div>
+        
+        <label class="settings-row">
+            <span>Случайный порядок</span>
+            <div class="switch">
+                <input type="checkbox" id="shuffle-toggle">
+                <span class="slider"></span>
+            </div>
+        </label>
+    </div>
+
+    <div class="counter" id="counter">Загрузка...</div>
+
+    <div class="scene" id="scene">
+        <div class="card" id="card">
+            <div class="card-face card-front">
+                <p id="ru-text"></p>
+                <small>Нажмите, чтобы перевернуть</small>
+            </div>
+            <div class="card-face card-back">
+                <div class="eng-word" id="en-text"></div>
+                <div class="transcription" id="tr-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-controls">
+        <button class="nav-btn" id="prev-btn">← Назад</button>
+        <button class="nav-btn" id="next-btn">Вперед →</button>
+    </div>
+
+    <button id="toggle-list-btn">Показать список (текущая категория)</button>
+
+    <div id="list-container"></div>
+
+    <script>
+        // Словарь с добавленным параметром type (verb - глагол, adj - прилагательное, noun - существительное)
+        const fullVocabulary = [
+            // Verbs (18)
+            { type: "verb", ru: "согласиться на стажировку", en: "to accept an apprenticeship", tr: "[tu: ək'sept ən ə'prentɪʃɪp]" },
+            { type: "verb", ru: "участвовать в чём-либо, быть вовлечённым", en: "to be involved in something", tr: "[tu: bi: ɪn'vɒlvd ɪn 'sʌmθɪŋ]" },
+            { type: "verb", ru: "утверждать, заявлять", en: "to claim", tr: "[tu: kleɪm]" },
+            { type: "verb", ru: "исследовать", en: "to explore", tr: "[tu: ɪk'splɔ:(r)]" },
+            { type: "verb", ru: "привлекать внимание", en: "to generate attention", tr: "[tu: 'dʒenəreɪt ə'tenʃn]" },
+            { type: "verb", ru: "чтить, почитать", en: "to honour", tr: "[tu: 'ɒnə(r)]" },
+            { type: "verb", ru: "изобретать", en: "to invent", tr: "[tu: ɪn'vent]" },
+            { type: "verb", ru: "гнаться, поспевать за", en: "to keep up with (something)", tr: "[tu: ki:p ʌp wɪð]" },
+            { type: "verb", ru: "заложить основы", en: "to lay the foundation(s)", tr: "[tu: leɪ ðə faʊn'deɪʃn(z)]" },
+            { type: "verb", ru: "превосходить (по характеристикам)", en: "to outperform", tr: "[tu: ˌaʊtpə'fɔ:(r)m]" },
+            { type: "verb", ru: "проложить путь (для/к)", en: "to pave the way (for/to)", tr: "[tu: 'peɪv ðə weɪ]" },
+            { type: "verb", ru: "прогнозировать, предсказывать", en: "to predict", tr: "[tu: prɪ'dɪkt]" },
+            { type: "verb", ru: "приобрести права", en: "to purchase the rights", tr: "[tu: 'pɜ:(r)tʃəs ðə raɪts]" },
+            { type: "verb", ru: "выражать признание", en: "to recognize", tr: "[tu: 'rekəgnaɪz]" },
+            { type: "verb", ru: "поделиться рецептом", en: "to share the recipe", tr: "[tu: ʃeə(r) ðə 'resəpi]" },
+            { type: "verb", ru: "заниматься контрабандой", en: "to smuggle", tr: "[tu: 'smʌgl]" },
+            { type: "verb", ru: "взяться за дело, решить", en: "to tackle", tr: "[tu: 'tækəl]" },
+            { type: "verb", ru: "изнашиваться", en: "to wear down", tr: "[tu: weə(r) daʊn]" },
+            
+            // Adjectives (3)
+            { type: "adj", ru: "доступный", en: "accessible", tr: "[ək'sesəbl]" },
+            { type: "adj", ru: "существенный, необходимый", en: "essential", tr: "[ɪ'senʃl]" },
+            { type: "adj", ru: "совершающий прорыв, новаторский", en: "groundbreaking", tr: "['graʊndbreɪkɪŋ]" },
+            
+            // Nouns (24)
+            { type: "noun", ru: "достижение", en: "achievement", tr: "[ə'tʃi:vmənt]" },
+            { type: "noun", ru: "приложение, применение", en: "application", tr: "[ˌæplɪ'keɪʃn]" },
+            { type: "noun", ru: "искусственный интеллект", en: "artificial intelligence", tr: "[ˌɑ:tɪfɪʃl ɪn'telɪdʒəns]" },
+            { type: "noun", ru: "конвейер", en: "assembly line", tr: "[ə'sembli laɪn]" },
+            { type: "noun", ru: "попытка", en: "attempt", tr: "[ə'tempt]" },
+            { type: "noun", ru: "награда, премия", en: "award", tr: "[ə'wɔ:d]" },
+            { type: "noun", ru: "прорыв", en: "breakthrough", tr: "['breɪkθru:]" },
+            { type: "noun", ru: "вклад", en: "contribution", tr: "[ˌkɒntrɪ'bju:ʃn]" },
+            { type: "noun", ru: "удобство; устройство", en: "convenience", tr: "[kən'vi:niəns]" },
+            { type: "noun", ru: "краеугольный камень, фундамент", en: "cornerstone", tr: "['kɔ:nəstəʊn]" },
+            { type: "noun", ru: "открытие", en: "discovery", tr: "[dɪ'skʌvəri]" },
+            { type: "noun", ru: "эффективность", en: "efficiency", tr: "[ɪ'fɪʃnsi]" },
+            { type: "noun", ru: "продуманная маркетинговая кампания", en: "elaborate marketing campaign", tr: "[ɪ'læbərət 'mɑ:kɪtɪŋ kæm'peɪn]" },
+            { type: "noun", ru: "двигатель", en: "engine", tr: "['endʒɪn]" },
+            { type: "noun", ru: "предприятие", en: "enterprise", tr: "['entəpraɪz]" },
+            { type: "noun", ru: "основатель", en: "founder", tr: "['faʊndə(r)]" },
+            { type: "noun", ru: "высокотехнологичные функции безопасности", en: "high-tech security features", tr: "[ˌhaɪ 'tek sɪ'kjʊərəti 'fi:tʃə(r)s]" },
+            { type: "noun", ru: "влияние", en: "impact", tr: "['ɪmpækt]" },
+            { type: "noun", ru: "изобретение", en: "invention", tr: "[ɪn'venʃn]" },
+            { type: "noun", ru: "наследие", en: "legacy", tr: "['legəsi]" },
+            { type: "noun", ru: "электрическая лампочка", en: "light bulb", tr: "['laɪt bʌlb]" },
+            { type: "noun", ru: "производственная мощь", en: "manufacturing might", tr: "[ˌmænju'fæktʃərɪŋ maɪt]" },
+            { type: "noun", ru: "хранилище", en: "vault", tr: "[vɔ:lt]" },
+            { type: "noun", ru: "транспортное средство", en: "vehicle", tr: "['vi:əkl]" }
+        ];
+
+        // Переменные состояния
+        let currentDeck = []; // Текущий массив слов (отфильтрованный и/или перемешанный)
+        let currentIndex = 0;
+        let currentFilter = 'all';
+        let isShuffle = false;
+
+        // DOM элементы
+        const card = document.getElementById('card');
+        const ruText = document.getElementById('ru-text');
+        const enText = document.getElementById('en-text');
+        const trText = document.getElementById('tr-text');
+        const counter = document.getElementById('counter');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const shuffleToggle = document.getElementById('shuffle-toggle');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const listContainer = document.getElementById('list-container');
+        const toggleListBtn = document.getElementById('toggle-list-btn');
+
+        // Функция перемешивания массива (Алгоритм Фишера-Йетса)
+        function shuffleArray(array) {
+            let currentArray = [...array];
+            for (let i = currentArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentArray[i], currentArray[j]] = [currentArray[j], currentArray[i]];
+            }
+            return currentArray;
+        }
+
+        // Функция обновления колоды слов (фильтрация + перемешивание)
+        function updateDeck() {
+            // 1. Фильтруем
+            let filtered = fullVocabulary.filter(word => currentFilter === 'all' || word.type === currentFilter);
+            
+            // 2. Перемешиваем, если включено
+            if (isShuffle) {
+                currentDeck = shuffleArray(filtered);
+            } else {
+                currentDeck = filtered;
+            }
+
+            // 3. Сбрасываем индекс и обновляем карточку
+            currentIndex = 0;
+            updateCard();
+            
+            // Если список открыт - обновляем и его
+            if (listContainer.style.display === 'block') {
+                renderList();
+            }
+        }
+
+        // Функция обновления карточки
+        function updateCard() {
+            // Убираем переворот при смене слова
+            card.classList.remove('is-flipped');
+            
+            if (currentDeck.length === 0) {
+                counter.textContent = "Слова не найдены";
+                ruText.textContent = "-";
+                enText.textContent = "-";
+                trText.textContent = "-";
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+                return;
+            }
+
+            // Ждем немного, чтобы карточка встала прямо
+            setTimeout(() => {
+                const word = currentDeck[currentIndex];
+                ruText.textContent = word.ru;
+                enText.textContent = word.en;
+                trText.textContent = word.tr;
+                
+                counter.textContent = `Слово ${currentIndex + 1} из ${currentDeck.length}`;
+                
+                prevBtn.disabled = currentIndex === 0;
+                nextBtn.disabled = currentIndex === currentDeck.length - 1;
+            }, 150); 
+        }
+
+        // Рендер списка слов
+        function renderList() {
+            listContainer.innerHTML = '';
+            if (currentDeck.length === 0) return;
+
+            currentDeck.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.innerHTML = `
+                    <div class="ru">${item.ru}</div>
+                    <div class="en">${item.en}<span class="tr">${item.tr}</span></div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        // --- ОБРАБОТЧИКИ СОБЫТИЙ ---
+
+        // Переворот карточки
+        card.addEventListener('click', () => {
+            if(currentDeck.length > 0) card.classList.toggle('is-flipped');
+        });
+
+        // Навигация
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                updateCard();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < currentDeck.length - 1) {
+                currentIndex++;
+                updateCard();
+            }
+        });
+
+        // Клавиатура
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextBtn.click();
+            if (e.key === 'ArrowLeft') prevBtn.click();
+            if (e.key === ' ' || e.key === 'Enter') { 
+                e.preventDefault(); 
+                if(currentDeck.length > 0) card.classList.toggle('is-flipped');
+            }
+        });
+
+        // Фильтры категорий
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // Убираем активный класс у всех
+                filterBtns.forEach(b => b.classList.remove('active'));
+                // Добавляем нажатой
+                e.target.classList.add('active');
+                
+                // Меняем фильтр и обновляем колоду
+                currentFilter = e.target.getAttribute('data-type');
+                updateDeck();
+            });
+        });
+
+        // Переключатель случайного порядка
+        shuffleToggle.addEventListener('change', (e) => {
+            isShuffle = e.target.checked;
+            updateDeck(); // Пересобираем колоду с новыми настройками
+        });
+
+        // Показать/скрыть список
+        toggleListBtn.addEventListener('click', () => {
+            if (listContainer.style.display === 'none' || listContainer.style.display === '') {
+                listContainer.style.display = 'block';
+                toggleListBtn.textContent = 'Скрыть список';
+                renderList();
+            } else {
+                listContainer.style.display = 'none';
+                toggleListBtn.textContent = 'Показать список (текущая категория)';
+            }
+        });
+
+        // Инициализация при загрузке
+        updateDeck();
+
+    </script>
+</body>
+</html>
